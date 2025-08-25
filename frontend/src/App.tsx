@@ -23,11 +23,14 @@ function App() {
 
 	const loadUser = async () => {
 		try {
+			// Get the Codeforces username from the input or local storage
+			const cfUser = user.trim().length > 0 ? user.trim() : localStorage.getItem('cfUser');
+
 			const userDataRes = await httpClient.request({
 				method: 'GET',
 				url: `${constants.cfAPI}/user.info`,
 				params: {
-					handles: user,
+					handles: cfUser,
 					lang: 'en',
 				},
 			});
@@ -67,6 +70,22 @@ function App() {
 		setfetchIntervalID(newFetchIntervalID);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [userData]);
+
+	// set the username in local storage
+	useEffect(() => {
+		if (user) {
+			localStorage.setItem('cfUser', user);
+		}
+	}, [user]);
+
+	// get the username from local storage, if it exists
+	useEffect(() => {
+		const storedUser = localStorage.getItem('cfUser');
+		if (storedUser) {
+			setUser(storedUser);
+			loadUser();
+		}
+	}, []);
 
 	return (
 		<div className='container-fluid'>
